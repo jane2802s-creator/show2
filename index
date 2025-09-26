@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Фестивальное световое шоу</title>
+<style>
+  :root{
+    --bg1:#0b0f16;
+    --bg2:#0a0e1a;
+    --panel:#121826;
+    --panel-2:#0f1422;
+    --text:#e7ecff;
+    --muted:#a9b4cf;
+    --accent:#6ab8ff;
+    --ok:#35d07f;
+    --warn:#ffcc33;
+    --danger:#ff4d6d;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  *,*:before,*:after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background: radial-gradient(1200px 800px at 10% 10%, rgba(104,58,183,.2), transparent 60%),
+                                  radial-gradient(1000px 700px at 90% 20%, rgba(0,176,255,.18), transparent 60%),
+                                  radial-gradient(900px 900px at 40% 100%, rgba(255,99,71,.12), transparent 60%),
+                                  linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    line-height:1.4;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:16px;}
+  header{
+    position:sticky; top:0; z-index:5; backdrop-filter: blur(8px);
+    background: linear-gradient(180deg, rgba(18,24,38,.85), rgba(18,24,38,.55));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .topbar{display:flex; align-items:center; gap:16px; padding:12px 8px;}
+  .logo{display:flex; align-items:center; gap:10px}
+  .logo-ico{
+    width:36px; height:36px; border-radius:10px; background:
+      radial-gradient(60% 60% at 50% 30%, #ffd9a3 0 40%, transparent 41%),
+      radial-gradient(45% 60% at 50% 65%, #ffae00 0 30%, transparent 31%),
+      linear-gradient(180deg, #2a2f41, #1a1f31);
+    box-shadow: inset 0 2px 10px rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.45), 0 0 18px rgba(255, 183, 77, .15);
+    position:relative;
+  }
+  .logo-ico:after{content:""; position:absolute; bottom:6px; left:50%; transform:translateX(-50%);
+    width:14px; height:10px; border-radius:4px; background:#0d111c; box-shadow: inset 0 0 4px rgba(255,255,255,.05);}
+  .title{font-weight:700; font-size:1.05rem}
+  .subtitle{color:var(--muted); font-size:.92rem}
+  .grow{flex:1}
+  .badge{padding:6px 10px; border-radius:999px; font-size:.85rem; background: linear-gradient(180deg,#152035,#0e1526); border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow)}
+  .badge.ok{background: linear-gradient(180deg, rgba(29, 66, 49,.6), rgba(20,45,38,.6)); border-color: rgba(53,208,127,.45)}
+  .stage-card{
+    margin-top:16px; background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.07); border-radius:18px; box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .stage-frame{position:relative; padding:10px; background:
+     radial-gradient(900px 300px at 50% -30%, rgba(255, 255, 255, .06), transparent),
+     radial-gradient(1200px 600px at 50% 120%, rgba(255, 255, 255, .05), transparent),
+     linear-gradient(180deg,#0a0e19,#0b0f17);
+  }
+  canvas#stage{width:100%; height:min(64vh,580px); display:block; border-radius:16px; background: #0a0f18; box-shadow: inset 0 0 60px rgba(0,0,0,.6), 0 0 80px rgba(105, 152, 255, .08);}
+  .panels{display:grid; grid-template-columns: 1fr; gap:14px; margin:16px 0 28px}
+  @media(min-width:920px){ .panels{grid-template-columns: repeat(2, 1fr)} }
+  .panel{background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:14px; box-shadow: var(--shadow)}
+  .panel h3{margin:0 0 10px; font-size:1rem}
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  .tile{width:34px; height:34px; border-radius:10px; border:1px solid rgba(255,255,255,.14); cursor:pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.06), 0 6px 14px rgba(0,0,0,.35); transition: transform .1s ease}
+  .tile:active{transform: translateY(1px)}
+  .btn{appearance:none; border:none; cursor:pointer; border-radius:12px; padding:10px 14px; font-weight:600; color:var(--text); font-size:.95rem;
+       background: linear-gradient(180deg, rgba(82,126,255,.35), rgba(39,88,255,.25)); border:1px solid rgba(124,162,255,.35); box-shadow: var(--shadow); transition: transform .08s ease, filter .2s ease}
+  .btn:active{transform: translateY(1px)}
+  .btn.alt{background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border-color: rgba(255,255,255,.12)}
+  .btn.warn{background: linear-gradient(180deg, rgba(255,193,7,.35), rgba(255,171,0,.28)); border-color: rgba(255,193,7,.45)}
+  .btn.ok{background: linear-gradient(180deg, rgba(53,208,127,.35), rgba(26,160,99,.28)); border-color: rgba(53,208,127,.55)}
+  .btn.danger{background: linear-gradient(180deg, rgba(255,77,109,.35), rgba(224,43,76,.28)); border-color: rgba(255,77,109,.55)}
+  .select, .slider{background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:8px 10px; color:var(--text); box-shadow: var(--shadow)}
+  select.select{padding-right:30px}
+  input[type="range"].slider{width:220px; height:38px}
+  .hint{color:var(--muted); font-size:.9rem}
+  .note{margin-top:8px; color:#ffd283}
+  .grid{display:grid; grid-template-columns: 1fr 1fr; gap:10px}
+  .block{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .block > label{min-width:84px; color:var(--muted)}
+  .footer{opacity:.75; text-align:center; padding:10px}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="logo">
+        <div class="logo-ico" aria-hidden></div>
+        <div>
+          <div class="title">Фестивальное световое шоу</div>
+          <div class="subtitle">Управляйте виртуальным световым шоу: цвета, узоры и синхронизация с музыкой</div>
+        </div>
+      </div>
+      <div class="grow"></div>
+      <div id="syncBadge" class="badge">Синхронизация музыки: выкл.</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stage-card">
+      <div class="stage-frame">
+        <canvas id="stage" aria-label="Сцена со светящимися огоньками"></canvas>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="panel" id="colorsPanel">
+        <h3>Цвета</h3>
+        <div class="row" id="paletteRow"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="shuffleBtn">Перемешать</button>
+          <label class="btn alt" for="colorPicker">Выбор собственного цвета</label>
+          <input type="color" id="colorPicker" style="opacity:0; width:1px; height:1px; position:absolute; pointer-events:none" />
+          <button class="btn warn" id="resetPaletteBtn">Сброс палитры</button>
+        </div>
+      </div>
+
+      <div class="panel" id="patternPanel">
+        <h3>Узор</h3>
+        <div class="row">
+          <select class="select" id="patternSelect" aria-label="Выбор узора">
+            <option>Волна</option>
+            <option>Пульс</option>
+            <option>Вихрь</option>
+            <option>Дождь</option>
+            <option>Радуга</option>
+            <option>Эквалайзер</option>
+          </select>
+          <div class="block">
+            <label for="speed">Скорость</label>
+            <input type="range" id="speed" class="slider" min="0.2" max="3" step="0.01" value="1" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="scenePanel">
+        <h3>Сцена</h3>
+        <div class="row">
+          <div class="block">
+            <label for="intensity">Интенсивность</label>
+            <input type="range" id="intensity" class="slider" min="0.5" max="2.5" step="0.01" value="1.0" />
+          </div>
+          <div class="block">
+            <label for="grid">Сетка</label>
+            <input type="range" id="grid" class="slider" min="8" max="64" step="1" value="28" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="musicPanel">
+        <h3>Музыка</h3>
+        <div class="row">
+          <button class="btn ok" id="demoBtn">Проиграть демо-бит</button>
+          <label class="btn alt" for="fileInput">Выберите файл</label>
+          <input type="file" id="fileInput" accept="audio/*" style="opacity:0; width:1px; height:1px; position:absolute; pointer-events:none" />
+          <button class="btn" id="micBtn">Микрофон: выкл.</button>
+          <button class="btn warn" id="syncBtn">Синхронизация: выкл.</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Подсказка: режим „Эквалайзер“ лучше всего реагирует на звук.</div>
+        <div id="soundNote" class="note" style="display:none">Сделайте клик по странице, чтобы запустить звук</div>
+      </div>
+
+      <div class="panel" id="quickPanel">
+        <h3>Быстрые режимы</h3>
+        <div class="row">
+          <button class="btn" id="surpriseBtn">Удиви меня</button>
+          <button class="btn alt" id="calmBtn">Спокойный режим</button>
+          <button class="btn danger" id="pauseBtn">Пауза визуализации</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© Фестивальное световое шоу</div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  // ====== ХЕЛПЕРЫ ЦВЕТА ======
+  function hexToRgb(hex){
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return m? {r:parseInt(m[1],16), g:parseInt(m[2],16), b:parseInt(m[3],16)} : {r:255,g:255,b:255};
+  }
+  function rgbToHex(r,g,b){
+    const to = v=> ('0'+v.toString(16)).slice(-2);
+    return `#${to(Math.max(0,Math.min(255,Math.round(r))))}${to(Math.max(0,Math.min(255,Math.round(g))))}${to(Math.max(0,Math.min(255,Math.round(b))))}`;
+  }
+  function lerp(a,b,t){return a+(b-a)*t}
+  function clamp(v,min,max){return Math.max(min, Math.min(max, v))}
+  function mixHex(a,b,t){ const A=hexToRgb(a), B=hexToRgb(b); return rgbToHex(lerp(A.r,B.r,t), lerp(A.g,B.g,t), lerp(A.b,B.b,t)); }
+  function makePaletteFromBase(base){
+    const {r,g,b}=hexToRgb(base);
+    const comp = rgbToHex(255-r,255-g,255-b);
+    return [
+      mixHex(base,'#ffffff',0.25),
+      base,
+      mixHex(base, comp, 0.25),
+      mixHex('#222244', base, 0.5),
+      mixHex('#000000', base, 0.65)
+    ];
+  }
+
+  // ====== СОСТОЯНИЕ ======
+  const defaultPalette = ['#ff4da6','#7cfc00','#33ccff','#9b59b6','#ffd93d'];
+  const state = {
+    palette: defaultPalette.slice(),
+    pattern: 'Волна',
+    speed: 1.0,
+    intensity: 1.0,
+    cols: 28,
+    syncEnabled: false,
+    paused: false,
+  };
+
+  // ====== DOM ======
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const patternSelect = document.getElementById('patternSelect');
+  const speedSlider = document.getElementById('speed');
+  const intensitySlider = document.getElementById('intensity');
+  const gridSlider = document.getElementById('grid');
+  const paletteRow = document.getElementById('paletteRow');
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  const colorPicker = document.getElementById('colorPicker');
+  const resetPaletteBtn = document.getElementById('resetPaletteBtn');
+  const demoBtn = document.getElementById('demoBtn');
+  const fileInput = document.getElementById('fileInput');
+  const micBtn = document.getElementById('micBtn');
+  const syncBtn = document.getElementById('syncBtn');
+  const syncBadge = document.getElementById('syncBadge');
+  const soundNote = document.getElementById('soundNote');
+  const surpriseBtn = document.getElementById('surpriseBtn');
+  const calmBtn = document.getElementById('calmBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+
+  // ====== РЕСАЙЗ КАНВАСА И СЕТКА ======
+  let rows = 16;
+  function resizeCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    updateRows();
+  }
+  function updateRows(){
+    const rect = canvas.getBoundingClientRect();
+    const aspect = rect.width / Math.max(1, rect.height);
+    rows = Math.max(4, Math.round(state.cols / aspect));
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  // ====== РИСОВАНИЕ ======
+  function drawGrid(time){
+    const w = canvas.clientWidth; const h = canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+
+    const cols = state.cols; const rws = rows;
+    const cellW = w / cols; const cellH = h / rws;
+    const baseR = Math.min(cellW, cellH) * 0.35 * state.intensity;
+    const glow = 14 * state.intensity;
+
+    let level = 0;
+    let spectrum = null;
+    if (audio.analyser) {
+      if (state.pattern === 'Эквалайзер' || state.syncEnabled) {
+        if (state.pattern === 'Эквалайзер') {
+          spectrum = audio.getSpectrum();
+        }
+        level = audio.getLevel();
+      }
+    }
+
+    function patWave(x,y,t){
+      const kx=2*Math.PI/Math.max(1,cols), ky=2*Math.PI/Math.max(1,rws);
+      const val = 0.5+0.5*Math.sin(x*kx*1.3 + y*ky*0.8 + t*1.8);
+      return val;
+    }
+    function patPulse(x,y,t){ return 0.5+0.5*Math.sin(t*2.2); }
+    function patVortex(x,y,t){
+      const cx = cols/2, cy=rws/2; const dx=x-cx, dy=y-cy; const r=Math.hypot(dx,dy)+0.001; const ang=Math.atan2(dy,dx);
+      return 0.5+0.5*Math.sin(ang*3 + r*0.9 - t*2.2);
+    }
+    function patRain(x,y,t){
+      const phase = (x*0.35 + t*3.0) % 1.0;
+      const dropY = phase * rws;
+      const d = Math.abs(y - dropY);
+      return clamp(1.2 - d*0.6, 0, 1);
+    }
+    function patRainbow(x,y,t){
+      return 0.65 + 0.35*Math.sin((x+y)*0.6 + t*2.5);
+    }
+    function patEqualizer(x,y,t){
+      if(!spectrum) return 0.4;
+      const band = Math.floor(x/cols * spectrum.length);
+      const amp = spectrum[band] / 255;
+      const colHeight = Math.floor(amp * rws * 1.2);
+      const on = (rws - y) <= colHeight;
+      return on ? (0.6 + 0.4*amp) : 0.12;
+    }
+
+    const patterns = {
+      'Волна': patWave,
+      'Пульс': patPulse,
+      'Вихрь': patVortex,
+      'Дождь': patRain,
+      'Радуга': patRainbow,
+      'Эквалайзер': patEqualizer,
+    };
+
+    const t = time * state.speed;
+
+    const gradSteps = 64;
+    const grad = new Array(gradSteps).fill(0).map((_,i)=>{
+      const p = i/(gradSteps-1);
+      const seg = 1/(state.palette.length-1);
+      const idx = Math.min(state.palette.length-2, Math.floor(p/seg));
+      const localT = (p - idx*seg)/seg;
+      return mixHex(state.palette[idx], state.palette[idx+1], localT);
+    });
+
+    const pat = patterns[state.pattern] || patWave;
+
+    ctx.save();
+    ctx.translate(cellW/2, cellH/2);
+    ctx.shadowColor = 'rgba(255,255,255,0.35)';
+    ctx.shadowBlur = glow;
+
+    for(let iy=0; iy<rws; iy++){
+      for(let ix=0; ix<cols; ix++){
+        let val = pat(ix, iy, t);
+        if(state.syncEnabled && state.pattern!=='Эквалайзер'){
+          val = clamp(val * (0.6 + 0.8*level), 0, 1);
+        }
+        const r = Math.max(1.2, baseR * (0.35 + val*0.95));
+
+        let hueIdx;
+        if(state.pattern==='Радуга'){
+          hueIdx = Math.floor(((ix+iy)*2 + t*20) % grad.length);
+        } else if(state.pattern==='Эквалайзер'){
+          hueIdx = Math.floor(((ix)*1.5 + t*10) % grad.length);
+        } else {
+          hueIdx = Math.floor(((val*grad.length) + t*8) % grad.length);
+        }
+        const c = grad[(hueIdx+grad.length)%grad.length];
+
+        const x = ix*cellW; const y = iy*cellH;
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ====== АУДИО СИСТЕМА ======
+  const audio = {
+    ctx: null,
+    analyser: null,
+    master: null,
+    mediaEl: null,
+    mediaNode: null,
+    micNode: null,
+    spectrum: null,
+    levelBuf: new Uint8Array(2048),
+    mediaPausedByMic: false,
+
+    ensure(){
+      if(this.ctx) return true;
+      try{
+        const AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 2048;
+        this.analyser.smoothingTimeConstant = 0.85;
+        this.analyser.connect(this.master);
+        this.spectrum = new Uint8Array(this.analyser.frequencyBinCount);
+        return true;
+      }catch(e){
+        console.warn('Audio init failed', e);
+        return false;
+      }
+    },
+    async resume(){
+      if(!this.ctx) return false;
+      if(this.ctx.state !== 'running'){
+        try{ await this.ctx.resume(); }catch(e){ }
+      }
+      return this.ctx.state==='running';
+    },
+    getSpectrum(){
+      if(!this.analyser) return null;
+      this.analyser.getByteFrequencyData(this.spectrum);
+      return this.spectrum;
+    },
+    getLevel(){
+      if(!this.analyser) return 0;
+      this.analyser.getByteTimeDomainData(this.levelBuf);
+      let sum=0; for(let i=0;i<this.levelBuf.length;i++){ const v=(this.levelBuf[i]-128)/128; sum+=v*v; }
+      return Math.sqrt(sum/this.levelBuf.length);
+    },
+    demo: {
+      playing:false,
+      interval:null,
+      start(){
+        if(audio.demo.playing) { audio.demo.stop(); return; }
+        if(!audio.ensure()) return;
+        audio.resume().then(running=>{ if(!running){ showSoundNote(); } });
+        const bpm = 100;
+        const beatMs = 60000/bpm;
+        let step = 0;
+        audio.demo.interval = setInterval(()=>{
+          if(!audio.ctx) return;
+          const when = audio.ctx.currentTime;
+          if(step%4===0){ kick(when, 0.9); }
+          if(step%8===4){ clap(when+0.0, 0.5); }
+          if(step%2===0){ hat(when+0.0, 0.25); }
+          step=(step+1)%8;
+        }, beatMs/2);
+        audio.demo.playing = true;
+        demoBtn.textContent = 'Проиграть демо-бит';
+      },
+      stop(){
+        clearInterval(audio.demo.interval); audio.demo.interval=null; audio.demo.playing=false;
+      }
+    }
+  };
+
+  function showSoundNote(){
+    soundNote.style.display='block';
+    const once=()=>{ soundNote.style.display='none'; window.removeEventListener('click', once, {once:true}); audio.resume(); };
+    window.addEventListener('click', once, {once:true});
+  }
+  function connectToAnalyser(node){ node.connect(audio.analyser); }
+
+  // простые синтез-удары для демо-бита
+  function kick(when=audio.ctx.currentTime, vol=1){
+    const o = audio.ctx.createOscillator(); o.type='sine';
+    const g = audio.ctx.createGain(); g.gain.value=vol; g.gain.setValueAtTime(vol, when);
+    o.frequency.setValueAtTime(150, when);
+    o.frequency.exponentialRampToValueAtTime(50, when+0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, when+0.16);
+    o.connect(g); connectToAnalyser(g);
+    o.start(when); o.stop(when+0.2);
+  }
+  function hat(when=audio.ctx.currentTime, vol=0.25){
+    const buffer = audio.ctx.createBuffer(1, audio.ctx.sampleRate*0.05, audio.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){ data[i] = (Math.random()*2-1) * Math.pow(1 - i/data.length, 2); }
+    const src = audio.ctx.createBufferSource(); src.buffer=buffer;
+    const g = audio.ctx.createGain(); g.gain.value=vol;
+    src.connect(g); connectToAnalyser(g);
+    src.start(when); src.stop(when+0.05);
+  }
+  function clap(when=audio.ctx.currentTime, vol=0.5){
+    const buffer = audio.ctx.createBuffer(1, audio.ctx.sampleRate*0.16, audio.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){ data[i] = (Math.random()*2-1) * Math.pow(1 - i/data.length, 1.8); }
+    const src = audio.ctx.createBufferSource(); src.buffer=buffer;
+    const g = audio.ctx.createGain(); g.gain.value=vol;
+    src.connect(g); connectToAnalyser(g);
+    src.start(when); src.stop(when+0.16);
+  }
+
+  // ====== ФАЙЛ/МИКРОФОН (приоритет «только микрофон») ======
+  function stopMedia(){
+    if(audio.mediaNode){ try{ audio.mediaNode.disconnect(); }catch(e){} }
+    if(audio.mediaEl){ try{ audio.mediaEl.pause(); }catch(e){} }
+    audio.mediaNode=null; audio.mediaEl=null;
+    audio.mediaPausedByMic=false;
+    if(audio.micNode){ try{ audio.micNode.disconnect(); }catch(e){} audio.micNode=null; micBtn.textContent='Микрофон: выкл.'; }
+  }
+
+  async function playFile(file){
+    if(!audio.ensure()) return;
+    if(audio.mediaEl){ try{ audio.mediaEl.pause(); }catch(e){} }
+    if(audio.mediaNode){ try{ audio.mediaNode.disconnect(); }catch(e){} }
+    audio.resume().then(running=>{ if(!running){ showSoundNote(); } });
+
+    const url = URL.createObjectURL(file);
+    const el = new Audio(); el.src = url; el.loop = true; el.crossOrigin='anonymous';
+    audio.mediaEl = el;
+    const node = audio.ctx.createMediaElementSource(el);
+    audio.mediaNode = node; connectToAnalyser(node);
+
+    try{ await el.play(); }catch(e){ showSoundNote(); }
+
+    // Если микрофон уже активен — файл уходит на паузу и «помечается»
+    if(audio.micNode && !el.paused){
+      el.pause();
+      audio.mediaPausedByMic = true;
+    }
+  }
+
+  async function toggleMic(){
+    // Выключаем микрофон
+    if(audio.micNode){
+      try{ audio.micNode.disconnect(); }catch(e){}
+      audio.micNode=null; micBtn.textContent='Микрофон: выкл.';
+      // Возобновляем файл, если он был приостановлен именно микрофоном
+      if(audio.mediaEl && audio.mediaPausedByMic){
+        try{ await audio.mediaEl.play(); }catch(e){ showSoundNote(); }
+      }
+      audio.mediaPausedByMic=false;
+      return;
+    }
+    // Включаем микрофон
+    if(!audio.ensure()) return;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const node = audio.ctx.createMediaStreamSource(stream);
+      audio.micNode = node; connectToAnalyser(node);
+      await audio.resume().then(running=>{ if(!running){ showSoundNote(); } });
+      micBtn.textContent='Микрофон: вкл.';
+      // Если играет файл — ставим его на паузу и помечаем
+      if(audio.mediaEl && !audio.mediaEl.paused){
+        audio.mediaEl.pause();
+        audio.mediaPausedByMic = true;
+      }
+    }catch(e){ alert('Не удалось включить микрофон.'); }
+  }
+
+  // ====== ПАЛИТРА UI ======
+  function renderPalette(){
+    paletteRow.innerHTML='';
+    const colors = state.palette.slice(0,5);
+    colors.forEach((c,i)=>{
+      const b = document.createElement('button'); b.className='tile'; b.style.background=c; b.title=c;
+      b.addEventListener('click', ()=>{
+        const pal = state.palette.slice(); pal.splice(i,1); pal.unshift(c); state.palette = pal;
+      });
+      paletteRow.appendChild(b);
+    });
+  }
+  renderPalette();
+
+  shuffleBtn.addEventListener('click', ()=>{
+    state.palette = state.palette.slice().sort(()=>Math.random()-.5);
+    renderPalette();
+  });
+  colorPicker.addEventListener('input', (e)=>{
+    const pal = makePaletteFromBase(e.target.value);
+    state.palette = pal; renderPalette();
+  });
+  resetPaletteBtn.addEventListener('click', ()=>{
+    state.palette = defaultPalette.slice();
+    renderPalette();
+  });
+
+  // ====== КОНТРОЛЛЕРЫ ======
+  patternSelect.addEventListener('change', ()=>{ state.pattern = patternSelect.value; });
+  speedSlider.addEventListener('input', ()=>{ state.speed = parseFloat(speedSlider.value); });
+  intensitySlider.addEventListener('input', ()=>{ state.intensity = parseFloat(intensitySlider.value); });
+  gridSlider.addEventListener('input', ()=>{ state.cols = parseInt(gridSlider.value,10); updateRows(); });
+
+  // ====== МУЗЫКА ПАНЕЛЬ ======
+  demoBtn.addEventListener('click', ()=>{
+    if(!audio.demo.playing){ audio.demo.start(); } else { audio.demo.stop(); }
+  });
+  fileInput.addEventListener('change', (e)=>{ const f=e.target.files?.[0]; if(f) playFile(f); });
+  micBtn.addEventListener('click', ()=>{ toggleMic(); });
+
+  syncBtn.addEventListener('click', ()=>{
+    state.syncEnabled = !state.syncEnabled;
+    syncBtn.textContent = 'Синхронизация: ' + (state.syncEnabled?'вкл.':'выкл.');
+    syncBadge.textContent = 'Синхронизация музыки: ' + (state.syncEnabled?'вкл.':'выкл.');
+    syncBadge.classList.toggle('ok', state.syncEnabled);
+  });
+
+  // ====== БЫСТРЫЕ РЕЖИМЫ ======
+  surpriseBtn.addEventListener('click', ()=>{
+    const pats = ['Волна','Пульс','Вихрь','Дождь','Радуга','Эквалайзер'];
+    state.pattern = pats[Math.floor(Math.random()*pats.length)]; patternSelect.value = state.pattern;
+    state.speed = +(0.3 + Math.random()*2.7).toFixed(2); speedSlider.value = state.speed;
+    state.intensity = +(0.7 + Math.random()*1.6).toFixed(2); intensitySlider.value = state.intensity;
+    state.cols = Math.floor(8 + Math.random()*56); gridSlider.value = state.cols; updateRows();
+    const bases = ['#ff4da6','#7cfc00','#33ccff','#9b59b6','#ffd93d','#ff7f50','#00e5ff','#a3ffb0','#b388ff'];
+    const base = bases[Math.floor(Math.random()*bases.length)];
+    state.palette = makePaletteFromBase(base); renderPalette();
+  });
+
+  calmBtn.addEventListener('click', ()=>{
+    state.pattern = 'Волна'; patternSelect.value = state.pattern;
+    state.speed = 0.6; speedSlider.value = state.speed;
+    state.intensity = 0.95; intensitySlider.value = state.intensity;
+    state.cols = 30; gridSlider.value = state.cols; updateRows();
+    state.palette = ['#a0e9ff','#7ed8ff','#56c2ff','#2da8ff','#1185ff']; renderPalette();
+  });
+
+  pauseBtn.addEventListener('click', ()=>{
+    state.paused = !state.paused;
+    pauseBtn.textContent = state.paused? 'Продолжить визуализацию' : 'Пауза визуализации';
+  });
+
+  // Будим аудио-контекст после любого клика
+  document.body.addEventListener('click', ()=>{ if(audio.ctx) audio.resume(); }, {capture:true});
+
+  // ====== АНИМАЦИЯ ======
+  let lastT = performance.now();
+  function loop(now){
+    if(!state.paused){
+      drawGrid(now/1000);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>
